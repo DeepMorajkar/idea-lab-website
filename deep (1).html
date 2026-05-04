@@ -1,0 +1,98 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accessible Smart Navigator</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script><style>
+body { margin:0; font-family: Arial; background:#0f172a; color:white; }
+header { background:#1e293b; padding:15px; text-align:center; }
+#map { height: 50vh; width: 100%; }
+.container { padding:15px; }
+input, button {
+  padding:10px;
+  margin:5px 0;
+  width:100%;
+  border-radius:8px;
+  border:none;
+}
+button { background:#38bdf8; }
+.card { background:#1e293b; padding:10px; border-radius:10px; margin-top:10px; }
+</style></head>
+<body><header>
+<h2>🚀 Accessible Smart Navigator</h2>
+<p>Find Safe Routes + Report Issues</p>
+</header><div id="map"></div><div class="container">
+<h3>📍 Select Route</h3>
+<input id="start" placeholder="Enter Start Location">
+<input id="end" placeholder="Enter Destination">
+<button onclick="simulateRoute()">Find Route</button><div id="routeInfo"></div><h3>📍 Use My Location</h3>
+<button onclick="getLocation()">Detect Location</button><h3>📷 Hazard Detection</h3>
+<input type="file" onchange="detectHazard()">
+<div id="hazard"></div><h3>📍 Report Issue</h3>
+<input id="issue" placeholder="Broken road / no ramp">
+<button onclick="reportIssue()">Submit</button>
+<div id="reports"></div>
+</div><script>
+let map = L.map('map').setView([19.0760, 72.8777], 13);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+let marker;
+let reports = [];
+
+function getLocation() {
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        let lat = pos.coords.latitude;
+        let lng = pos.coords.longitude;
+
+        if (marker) map.removeLayer(marker);
+
+        marker = L.marker([lat, lng]).addTo(map)
+            .bindPopup("You are here 📍")
+            .openPopup();
+
+        map.setView([lat, lng], 15);
+    }, function() {
+        alert("Allow location + turn ON GPS");
+    });
+}
+
+function simulateRoute() {
+    let start = document.getElementById("start").value;
+    let end = document.getElementById("end").value;
+
+    if (!start || !end) {
+        alert("Enter both locations");
+        return;
+    }
+
+    document.getElementById("routeInfo").innerHTML = `
+    <div class="card">
+    <b>Route:</b> ${start} → ${end}<br>
+    ✔ Low traffic path<br>
+    ✔ Accessible sidewalks<br>
+    ✔ Safer crossings<br>
+    Accessibility Score: ${Math.floor(Math.random()*40)+60}/100
+    </div>`;
+}
+
+function detectHazard() {
+    document.getElementById("hazard").innerHTML = `
+    <div class="card">⚠️ Uneven footpath detected (Demo AI)</div>`;
+}
+
+function reportIssue() {
+    let issue = document.getElementById('issue').value;
+    if(issue === '') return;
+    reports.push(issue);
+    displayReports();
+}
+
+function displayReports() {
+    let output = '<h4>Community Reports</h4>';
+    reports.forEach((r,i)=>{
+        output += `<div class="card">${i+1}. ${r}</div>`;
+    });
+    document.getElementById('reports').innerHTML = output;
+}
+</script></body>
+</html>
